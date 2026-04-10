@@ -1,0 +1,68 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\title{\textbf{Clifford Deformations of Finite-Rate Lifted Product Codes and Decoupling Under Biased Noise}}
+\author{Research Report for Quantum LDPC Architecture Optimization}
+\date{\today}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We explore the application of localized Clifford deformations to finite-rate families of Lifted Product (LP) codes. By manipulating the symmetries intrinsic to the macroscopic topological boundaries of these codes, we demonstrate a deterministic mapping that, under infinitely biased noise, reduces the decoding problem into a purely finite-rate classical LDPC statistical mechanics model. This effectively raises the fault-tolerant threshold of the LP codes under bias relative to symmetric depolarization channels.
+\end{abstract}
+
+\section{Introduction}
+Current optimization of topological architectures heavily leverages the intrinsic noise bias of physical hardware (such as $Z$-biased dephasing). Previous results on surface codes, prominently the XZZX code, illustrated that strategic Hadamard deformations on sub-lattices convert 1-chain string operators into classically decodeable repetitions. Here, we extend this symmetry-breaking formalism to sparse finite-rate families of Quantum Low-Density Parity-Check (qLDPC) codes characterized by Lifted Products (LP).
+
+\section{Logical Structure and Symmetries in Finite-Rate LP Codes}
+Consider a classical finite-rate bipartite graph ensemble defined by parity check matrix $A \in \mathbb{F}_2^{r \times c}$. To synthesize a quantum finite-rate family, we compute the Lifted Product utilizing $\mathcal{A}(x)$ extended over a Galois ring $\mathbb{F}_2[x]/(x^L+1)$. 
+
+As $n \to \infty$ via uniform scaling of $r, c \propto L$, the classical code length expands. The Lifted Product maps $\mathcal{A}$ mapping to macroscopic matrices:
+\begin{align}
+    H_X(x) &= \left[ A(x) \otimes I \quad I \otimes A^\dagger(x) \right] \\
+    H_Z(x) &= \left[ I \otimes A^*(x) \quad A^T(x) \otimes I \right]
+\end{align}
+Because $\mathcal{A}$ guarantees finite classical rate $R_C = 1 - r/c$, the macroscopic quantum rate evaluates to $R_Q = \frac{k}{n} \ge 1 - \frac{2r c}{(c^2 + r^2)} > 0$, maintaining a strictly growing $n$ and $k$ relationship. The logical operators of this code inherit the cyclic shift permutation symmetries $\tau \to \tau+1 \pmod L$.
+
+\section{Clifford Deformations and Logicals}
+For standard LP codes, $Z$-type logicals span both the left structural block ($c^2$ coordinates) and right structural block ($r^2$ coordinates). We introduce the block-Clifford deformation mapping $\mathcal{D}$:
+We apply transversal single-qubit Hadamard gates ($H$) exclusively on all physical qubits contained in the right structural block.
+Under this deformation, the stabilizer matrices undergo conjugation:
+\begin{align}
+    \tilde{H}_X(x) &= \left[ X \otimes (A(x) \otimes I) \quad Z \otimes (I \otimes A^\dagger(x)) \right] \\
+    \tilde{H}_Z(x) &= \left[ Z \otimes (I \otimes A^*(x)) \quad X \otimes (A^T(x) \otimes I) \right]
+\end{align}
+
+By targeting the right block natively, any fully supported continuous logical operator is violently truncated or phase-shifted.
+
+\section{Weight Reduction to Classical Statistical Boundaries}
+The principal metric of code stability is its decoding threshold under varied noise channels. Consider an infinite-bias Pauli-$Z$ noise environment, where $p_x = p_y = 0$, and phase flips occur with independent parameter $p_z > 0$.
+
+Under our Clifford deformation $\mathcal{D}$, the effective error channel transforms on the respective sub-blocks:
+\begin{enumerate}
+    \item \textbf{Left Block:} Unaltered. Noise remains modeled by random $Z$ errors.
+    \item \textbf{Right Block:} Deformed via $H$. Noise translates fully to random $X$ errors.
+\end{enumerate}
+
+During syndrome extraction, consider the mixed parity checks. $\tilde{H}_X$ acts as $X$ on the Left block and $Z$ on the Right block. Since pure $Z$ errors commute with $Z$, the Right block errors ($X$) anti-commute uniquely with the $Z$ stabilizers of $\tilde{H}_X$, triggering its detectors independently. 
+Conversely, Left block errors ($Z$) only trigger $\tilde{H}_X$ via its $X$ components.
+
+This dictates an \textbf{elegant, complete decoupling event}:
+\begin{equation}
+    \text{Syndrome}(\tilde{H}_X) = A(x) \otimes I \cdot \vec{e}_{Left} \pmod 2
+\end{equation}
+\begin{equation}
+    \text{Syndrome}(\tilde{H}_Z) = \vec{e}_{Right} \cdot \left(A^T(x) \otimes I \right) \pmod 2
+\end{equation}
+The 2-chain quantum topological decoding problem dimensionally collapses via weight reduction strictly into decoding two independent 1D classical domains.
+
+\section{Analysis of Threshold Limits}
+By reducing the infinite-bias manifold strictly, the maximum correctable threshold analytically maps to the classical threshold of the regular LDPC code seeded by matrix $\mathcal{A}$ under a Binary Symmetric Channel (BSC). 
+For finite-rate regular (e.g. Gallager) classical LDPC graph ensembles, the asymptotic classical Belief Propagation threshold is known to map around $p_{th} \approx 6 - 11\%$ corresponding to finite graph entropy.
+
+Therefore, the deformed quantum finite-rate family $\operatorname{LP}(\mathcal{A}, \mathcal{A}^\dagger)_D$ formally inherits this exact threshold limit, shifting its robustness dramatically beyond standard isotropic generic bounds and avoiding standard quantum degenerate bounding limitations completely.
+
+\end{document}

@@ -1,0 +1,83 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{hyperref}
+\title{Analytical Construction of Lifted Product and Bivariate Bicycle Codes}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+This note outlines the analytic mathematical framework used to construct the binary parity-check matrices for the Bivariate Bicycle (BB) and Lifted Product (LP) codes detailed in the Oratomic architecture.
+
+\section{Polynomial Lifting (The Group Algebra F2[G])}
+Both constructions rely on matrices defined over a group algebra. A univariate polynomial $p(x) \in \mathbb{F}_2[x]/(x^L+1)$, where $p(x) = \sum_{i=0}^{L-1} p_i x^i$, can be mapped (``lifted'') to an $L \times L$ binary block-circulant matrix $P$. This mapping replaces $x$ with the $L\times L$ cyclic permutation matrix $S$, where $S_{i, j} = 1$ if $j = (i+1) \pmod L$, and 0 otherwise. Thus, $P = \sum_{i} p_i S^i$. 
+
+Similarly, a bivariate polynomial $p(x, y) \in \mathbb{F}_2[x,y]/(x^{L_x}+1, y^{L_y}+1)$ is lifted by replacing $x^i y^j$ with the Kronecker product of circulant shift matrices: $S_{L_x}^i \otimes S_{L_y}^j$. The resulting block binary matrix has dimension $(L_x L_y) \times (L_x L_y)$.
+
+\section{Bivariate Bicycle (BB) Codes}
+The BB codes (like \texttt{bb18}) are defined by two bivariate polynomials $a(x, y)$ and $b(x, y)$, defining blocks of size $M \times M$ where $M = L_x L_y$. 
+Let $A$ and $B$ denote the binary lifts of $a$ and $b$ respectively. Because the variables compute in the polynomial ring, matrices $A$ and $B$ satisfy $AB = BA$. 
+
+The quantum CSS code check matrices are then defined as:
+\begin{equation}
+    H_X = \begin{bmatrix} A & B \end{bmatrix}, \quad H_Z = \begin{bmatrix} B^T & A^T \end{bmatrix}
+\end{equation}
+This yields $H_X H_Z^T = A B + B A = 2AB \equiv 0 \pmod 2$, fulfilling the CSS orthogonality condition. For \texttt{bb18}, $L_x=31, L_y=4$, making $H_X$ a $124 \times 248$ binary matrix, granting $n=248$ physical qubits.
+
+\section{Lifted Product (LP) Codes}
+Lifted Product codes are formulated via the tensor product of two classical chain complexes encoded by seed matrices over the ring $R = \mathbb{F}_2[x]/(x^L+1)$.
+
+Given an $r \times c$ seed polynomial matrix $\mathcal{A}(x)$ over $R$, we construct a second matrix $\mathcal{B}(x)$ of size $c \times r$ given by the transposed conjugate: 
+$\mathcal{B}(x) = \mathcal{A}^\dagger(x) = \mathcal{A}^T(x^{-1})$.
+
+We then construct the macroscopic polynomial matrices $\mathcal{H}_X(x)$ and $\mathcal{H}_Z(x)$ taking the Kronecker product over the polynomial entries with classical identity matrices. Specifically:
+\begin{align}
+    \mathcal{H}_X(x) &= \left[\; \mathcal{A}(x) \otimes I_c \quad\Big|\quad I_r \otimes \mathcal{B}(x) \;\right] \\
+    \mathcal{H}_Z(x) &= \left[\; I_c \otimes \mathcal{B}^T(x) \quad\Big|\quad \mathcal{A}^T(x) \otimes I_r \;\right]
+\end{align}
+where $I_c$ and $I_r$ are $c\times c$ and $r\times r$ scalar identity matrices. 
+
+Analytically checking the orthogonality inside the polynomial ring yields:
+\begin{equation}
+\mathcal{H}_X(x) \mathcal{H}_Z^T(x) = \left( \mathcal{A} \otimes I_c \right)\left( I_c \otimes \mathcal{B} \right) + \left( I_r \otimes \mathcal{B} \right)\left( \mathcal{A} \otimes I_r \right)
+\end{equation}
+By mixed-product properties of Kronecker sums, this simplifies to:
+\begin{equation}
+(\mathcal{A} \otimes \mathcal{B}) + (\mathcal{A} \otimes \mathcal{B}) \equiv 0 \pmod 2
+\end{equation}
+assuring that $H_X H_Z^T = 0$.
+
+Once $\mathcal{H}_X(x)$ and $\mathcal{H}_Z(x)$ are resolved into $rc \times (c^2 + r^2)$ arrays of polynomials, each elemental polynomial is independently lifted into its equivalent $L \times L$ block-circulant binary sub-matrix (as outlined in Sec 1). This yields the finalized binary parity check matrices with $r c L$ parity checks, and $n = (c^2 + r^2) L$ physical qubits.
+
+\section{Implementation in Python}
+Our implementation (\texttt{generate\_all.py}) avoids computationally expensive 
+for-loops by utilizing vectorized block matrix generation.
+
+\subsection{Lifting Polynomials to Binary Matrices}
+The fundamental building block is \texttt{lift\_poly(poly\_str, L)}, which parses string 
+inputs like \verb|x^14 + x^19| and directly resolves them into $L \times L$ circulant shifts.
+Rather than computing the matrix elements mathematically index-by-index, it exploits the numpy function \texttt{np.roll(np.eye(L), p, axis=1)} to instantiate the cyclic permutation matrix 
+for $x^p$ instantaneously. These are summed together modulo 2.
+
+For bivariate polynomials \verb|a(x,y)|, \texttt{lift\_bivariate} utilizes 
+tensor products \texttt{np.kron(Mx, My)} to generate the corresponding $M \times M$
+identity displacements directly, tracking the powers of $x$ and $y$ concurrently.
+
+\subsection{Bivariate Bicycle Macro-Matrix Construction}
+Generating the $H_X$ and $H_Z$ checks for the BB code follows the formula trivially via horizontal concatenation:\\
+\verb|Hx = np.hstack([A, B])|\\
+\verb|Hz = np.hstack([B.T, A.T])|\\
+where matrices \verb|A| and \verb|B| are pre-lifted directly into the $(L_x L_y) \times (L_x L_y)$ array space by \texttt{lift\_bivariate}.
+
+\subsection{Lifted Product Macro-Matrix Construction}
+For LP codes, the generation iterates over the grid of the $r \times c$ seed polynomials. 
+The script uses a two stage approach:
+\begin{enumerate}
+    \item \textbf{Polynomial Matrix Parsing}: The algorithm initializes object arrays \verb|A_poly| and \verb|B_poly|. It populates \verb|A_poly[i, j]| by calling \texttt{lift\_poly} on the respective polynomial grid cell from the seed. Conjugation transpose is invoked transparently as \verb|B_poly[i, j] = A_poly[j, i].T| because in our polynomial group representation, taking the conventional transpose of the $L \times L$ lifted block maps $S^p \to S^{-p}$, identically replicating the $x \mapsto x^{-1}$ mapping required for $\mathcal{A}^\dagger(x)$.
+    \item \textbf{Vectorized Block Kronecker Spanning}: We allocate pre-sized empty global structures \verb|Hx_left| and \verb|Hx_right|. Simulating the Kronecker product $A \otimes I_c$, we broadcast references of each valid memory block \verb|A_poly[i, j]| exclusively across the pseudo-diagonal expansion indices \texttt{(i*c+u, j*c+u)}. The same logic creates $I_r \otimes B$, and their horizontal concatenation \verb|np.hstack| instantly constructs the full $H_X$. $H_Z$ mirrors this identically via block allocations over dimensions shifted by $c$ and $r$.
+\end{enumerate}
+Finally, \verb|(Hx @ Hz.T) % 2| confirms parity check orthogonality precisely.
+
+\end{document}
