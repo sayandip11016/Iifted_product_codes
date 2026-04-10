@@ -27,7 +27,7 @@ As $n \to \infty$ via uniform scaling of $r, c \propto L$, the classical code le
 \end{align}
 Because $\mathcal{A}$ guarantees finite classical rate $R_C = 1 - r/c$, the macroscopic quantum rate evaluates to $R_Q = \frac{k}{n} \ge 1 - \frac{2r c}{(c^2 + r^2)} > 0$, maintaining a strictly growing $n$ and $k$ relationship. The logical operators of this code inherit the cyclic shift permutation symmetries $\tau \to \tau+1 \pmod L$.
 
-\section{Clifford Deformations and Logicals}
+\section{Clifford Deformations, Logicals, and Pure Z Stabilizers}
 For standard LP codes, $Z$-type logicals span both the left structural block ($c^2$ coordinates) and right structural block ($r^2$ coordinates). We introduce the block-Clifford deformation mapping $\mathcal{D}$:
 We apply transversal single-qubit Hadamard gates ($H$) exclusively on all physical qubits contained in the right structural block.
 Under this deformation, the stabilizer matrices undergo conjugation:
@@ -35,6 +35,8 @@ Under this deformation, the stabilizer matrices undergo conjugation:
     \tilde{H}_X(x) &= \left[ X \otimes (A(x) \otimes I) \quad Z \otimes (I \otimes A^\dagger(x)) \right] \\
     \tilde{H}_Z(x) &= \left[ Z \otimes (I \otimes A^*(x)) \quad X \otimes (A^T(x) \otimes I) \right]
 \end{align}
+
+Crucially, this deformation completely eliminates all traditional low-weight pure $Z$ stabilizers. To form a pure $Z$ operator in the deformed code, one must multiply generating checks to strictly annihilate their $X$ supports. The left $X$-support $A(x) \otimes I$ has a trivial left nullspace, meaning $\tilde{H}_X$ yields zero pure $Z$ operators. The right $X$-support $A^T(x) \otimes I$ possesses a left nullspace of dimension $r(c-r)L$, generating exactly this many independent pure $Z$ stabilizers. However, because these nullspace vectors correspond directly to codewords of the underlying classical LDPC code $A$, the minimum weight of any surviving pure $Z$ stabilizer is macroscopic (scaling proportionally to $\mathcal{O}(L)$). Thus, the exact counting of \textit{small} pure $Z$ stabilizers in the deformed code is exactly $0$.
 
 By targeting the right block natively, any fully supported continuous logical operator is violently truncated or phase-shifted.
 
